@@ -32,23 +32,29 @@ function createBot() {
     port: Number(config.port),
     username: config.username,
     auth: 'offline',
-    hideErrors: false
+    version: false,
+    checkTimeoutInterval: 60000
   });
 
-  bot.on('login', () => {
+  // Spawn hone se pehle hi physics/movement packets ko rokna taaki invalid_player_movement na aaye
+  bot.once('login', () => {
     console.log(`[Spere Gamer Bot] ${config.username} login ho gaya!`);
+    if (bot.physics) {
+      bot.physicsEnabled = false;
+    }
   });
 
   bot.on('spawn', () => {
     console.log(`[Spere Gamer Bot] ${config.username} server mein spawn ho gaya!`);
+    bot.physicsEnabled = false;
 
-    // Safe Anti-AFK: Har 40 second mein sirf hath hilayega (zero movement error)
+    // Safe Anti-AFK: Har 45 second mein sirf chat command ya arm swing karega
     clearInterval(antiAfkInterval);
     antiAfkInterval = setInterval(() => {
-      if (bot && bot.entity) {
+      if (bot && bot._client && bot._client.state === 'play') {
         bot.swingArm('right');
       }
-    }, 40000);
+    }, 45000);
   });
 
   bot.on('kicked', (reason) => {
