@@ -21,45 +21,56 @@ app.listen(PORT, () => {
 
 let bot = null;
 let antiAfkInterval = null;
+let isReconnecting = false;
 
 function createBot() {
+  isReconnecting = false;
   console.log(`[Spere Gamer Bot] Server (${config.host}:${config.port}) se connect kar raha hoon...`);
 
   bot = mineflayer.createBot({
     host: config.host,
     port: Number(config.port),
     username: config.username,
-    auth: 'offline' // Aternos Cracked ON hona zaroori hai
+    auth: 'offline',
+    hideErrors: false
+  });
+
+  bot.on('login', () => {
+    console.log(`[Spere Gamer Bot] ${config.username} login ho gaya!`);
   });
 
   bot.on('spawn', () => {
-    console.log(`[Spere Gamer Bot] ${config.username} server mein join ho gaya!`);
+    console.log(`[Spere Gamer Bot] ${config.username} server mein spawn ho gaya!`);
 
-    // Anti-AFK: Har 25 second mein jump aur move karega
+    // Safe Anti-AFK: Har 40 second mein sirf hath hilayega (zero movement error)
     clearInterval(antiAfkInterval);
     antiAfkInterval = setInterval(() => {
-      if (bot) {
-        bot.setControlState('jump', true);
-        setTimeout(() => {
-          if (bot) bot.setControlState('jump', false);
-        }, 500);
+      if (bot && bot.entity) {
+        bot.swingArm('right');
       }
-    }, 25000);
+    }, 40000);
   });
 
   bot.on('kicked', (reason) => {
-    console.log('[Spere Gamer Bot] Kick ho gaya:', reason);
+    console.log('[Spere Gamer Bot] KICK REASON:', JSON.stringify(reason));
   });
 
-  bot.on('end', () => {
-    console.log('[Spere Gamer Bot] Connection band ho gaya. 15 second mein wapas join karega...');
-    clearInterval(antiAfkInterval);
-    setTimeout(createBot, 15000);
+  bot.on('end', (reason) => {
+    console.log('[Spere Gamer Bot] Connection band hua:', reason);
+    reconnect();
   });
 
   bot.on('error', (err) => {
     console.log('[Spere Gamer Bot] Error:', err.message);
   });
+}
+
+function reconnect() {
+  if (isReconnecting) return;
+  isReconnecting = true;
+  clearInterval(antiAfkInterval);
+  console.log('[Spere Gamer Bot] 45 second mein wapas try karega...');
+  setTimeout(createBot, 45000);
 }
 
 createBot();
