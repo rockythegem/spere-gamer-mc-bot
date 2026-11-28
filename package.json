@@ -1,7 +1,7 @@
 {
   "name": "spere-gamer-aternos-bot",
   "version": "1.0.0",
-  "description": "24/7 Aternos Bedrock AFK Bot created by Spere Gamer",
+  "description": "24/7 Aternos Java AFK Bot created by Spere Gamer",
   "main": "index.js",
   "author": "Spere Gamer",
   "license": "MIT",
@@ -9,7 +9,7 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "bedrock-protocol": "latest",
+    "mineflayer": "latest",
     "express": "^4.18.2"
   }
 }
